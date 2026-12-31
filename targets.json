@@ -1,0 +1,337 @@
+{
+  "user_agent": "MarginPayoutSiteMonitor/1.0 (+https://github.com/Margin718/site-monitor)",
+  "defaults": {
+    "attempts": 3,
+    "retry_delay_seconds": 20,
+    "timeout_seconds": 20,
+    "slow_warn_ms": 4000,
+    "slow_fail_ms": 15000
+  },
+  "pages": [
+    {
+      "id": "support-home",
+      "site": "supportstackpricing.com",
+      "url": "https://supportstackpricing.com/",
+      "kind": "public",
+      "markers": [
+        "SupportStackPricing",
+        "waitlist.supportstackpricing.com",
+        "type=\"email\""
+      ],
+      "min_bytes": 15000
+    },
+    {
+      "id": "support-calculator",
+      "site": "supportstackpricing.com",
+      "url": "https://supportstackpricing.com/ai-resolution-calculator/",
+      "kind": "public",
+      "markers": [
+        "AI Resolution Cost Calculator"
+      ],
+      "min_bytes": 10000
+    },
+    {
+      "id": "support-switching",
+      "site": "supportstackpricing.com",
+      "url": "https://supportstackpricing.com/switching-savings-calculator/",
+      "kind": "public",
+      "markers": [
+        "Switching Savings Calculator"
+      ],
+      "min_bytes": 10000
+    },
+    {
+      "id": "support-workspace",
+      "site": "supportstackpricing.com",
+      "url": "https://supportstackpricing.com/workspace/",
+      "kind": "paid",
+      "markers": [
+        "Support Budget Pro Workspace",
+        "buy.stripe.com/"
+      ],
+      "min_bytes": 10000,
+      "assets": true
+    },
+    {
+      "id": "support-sitemap",
+      "site": "supportstackpricing.com",
+      "url": "https://supportstackpricing.com/sitemap-index.xml",
+      "kind": "sitemap",
+      "markers": [
+        "<sitemapindex",
+        "sitemap-0.xml"
+      ],
+      "min_bytes": 100
+    },
+    {
+      "id": "hiring-home",
+      "site": "globalhiringcost.com",
+      "url": "https://globalhiringcost.com/",
+      "kind": "public",
+      "markers": [
+        "GlobalHiringCost",
+        "waitlist.supportstackpricing.com",
+        "type=\"email\""
+      ],
+      "min_bytes": 15000
+    },
+    {
+      "id": "hiring-calculator",
+      "site": "globalhiringcost.com",
+      "url": "https://globalhiringcost.com/employer-cost-calculator/",
+      "kind": "public",
+      "markers": [
+        "Employer Cost Calculator"
+      ],
+      "min_bytes": 10000
+    },
+    {
+      "id": "hiring-workspace",
+      "site": "globalhiringcost.com",
+      "url": "https://globalhiringcost.com/workspace/",
+      "kind": "paid",
+      "markers": [
+        "EOR Budget Pro Workspace",
+        "buy.stripe.com/"
+      ],
+      "min_bytes": 10000,
+      "assets": true
+    },
+    {
+      "id": "hiring-sitemap",
+      "site": "globalhiringcost.com",
+      "url": "https://globalhiringcost.com/sitemap-index.xml",
+      "kind": "sitemap",
+      "markers": [
+        "<sitemapindex",
+        "sitemap-0.xml"
+      ],
+      "min_bytes": 100
+    },
+    {
+      "id": "margin-home",
+      "site": "marginpayout.com",
+      "url": "https://marginpayout.com/",
+      "kind": "public",
+      "markers": [
+        "Marketplace Commission",
+        "waitlist.supportstackpricing.com",
+        "type=\"email\""
+      ],
+      "min_bytes": 15000
+    },
+    {
+      "id": "margin-etsy",
+      "site": "marginpayout.com",
+      "url": "https://marginpayout.com/etsy-fee-calculator",
+      "kind": "public",
+      "markers": [
+        "Etsy Fee Calculator"
+      ],
+      "min_bytes": 10000
+    },
+    {
+      "id": "margin-ebay",
+      "site": "marginpayout.com",
+      "url": "https://marginpayout.com/ebay-fee-calculator",
+      "kind": "public",
+      "markers": [
+        "eBay Fee Calculator"
+      ],
+      "min_bytes": 10000
+    },
+    {
+      "id": "margin-ledger",
+      "site": "marginpayout.com",
+      "url": "https://marginpayout.com/ledger",
+      "kind": "paid",
+      "markers": [
+        "MarginPayout Ledger",
+        "buy.stripe.com/"
+      ],
+      "min_bytes": 8000,
+      "assets": true
+    },
+    {
+      "id": "margin-sitemap",
+      "site": "marginpayout.com",
+      "url": "https://marginpayout.com/sitemap.xml",
+      "kind": "sitemap",
+      "markers": [
+        "<urlset",
+        "<loc>https://marginpayout.com/"
+      ],
+      "min_bytes": 1000
+    },
+    {
+      "id": "ops-home",
+      "site": "opsstackpricing.com",
+      "url": "https://opsstackpricing.com/",
+      "kind": "public",
+      "markers": [
+        "OpsStackPricing",
+        "waitlist.supportstackpricing.com",
+        "type=\"email\""
+      ],
+      "min_bytes": 15000
+    },
+    {
+      "id": "ops-stack-builder",
+      "site": "opsstackpricing.com",
+      "url": "https://opsstackpricing.com/stack-builder/",
+      "kind": "public",
+      "markers": [
+        "Ops Stack Cost Calculator"
+      ],
+      "min_bytes": 10000
+    },
+    {
+      "id": "ops-demo",
+      "site": "opsstackpricing.com",
+      "url": "https://opsstackpricing.com/demo/",
+      "kind": "public",
+      "markers": [
+        "interactive demo | OpsStackPricing"
+      ],
+      "min_bytes": 50000
+    },
+    {
+      "id": "ops-workspace",
+      "site": "opsstackpricing.com",
+      "url": "https://opsstackpricing.com/workspace/",
+      "kind": "paid",
+      "markers": [
+        "RevOps Budget Pro Workspace",
+        "buy.stripe.com/"
+      ],
+      "min_bytes": 10000,
+      "assets": true
+    },
+    {
+      "id": "ops-sitemap",
+      "site": "opsstackpricing.com",
+      "url": "https://opsstackpricing.com/sitemap-index.xml",
+      "kind": "sitemap",
+      "markers": [
+        "<sitemapindex",
+        "sitemap-0.xml"
+      ],
+      "min_bytes": 100
+    },
+    {
+      "id": "creator-home",
+      "site": "creatorstackpricing.com",
+      "url": "https://creatorstackpricing.com/",
+      "kind": "public",
+      "markers": [
+        "CreatorStackPricing",
+        "waitlist.supportstackpricing.com",
+        "type=\"email\""
+      ],
+      "min_bytes": 15000
+    },
+    {
+      "id": "creator-switching",
+      "site": "creatorstackpricing.com",
+      "url": "https://creatorstackpricing.com/switching-savings-calculator/",
+      "kind": "public",
+      "markers": [
+        "Switching Savings Calculator"
+      ],
+      "min_bytes": 10000
+    },
+    {
+      "id": "creator-workspace",
+      "site": "creatorstackpricing.com",
+      "url": "https://creatorstackpricing.com/workspace/",
+      "kind": "paid",
+      "markers": [
+        "Creator Budget Pro Workspace",
+        "buy.stripe.com/"
+      ],
+      "min_bytes": 10000,
+      "assets": true
+    },
+    {
+      "id": "creator-sitemap",
+      "site": "creatorstackpricing.com",
+      "url": "https://creatorstackpricing.com/sitemap-index.xml",
+      "kind": "sitemap",
+      "markers": [
+        "<sitemapindex",
+        "sitemap-0.xml"
+      ],
+      "min_bytes": 100
+    },
+    {
+      "id": "waitlist-health",
+      "site": "waitlist.supportstackpricing.com",
+      "url": "https://waitlist.supportstackpricing.com/api/waitlist/health",
+      "kind": "api",
+      "markers": [],
+      "min_bytes": 10,
+      "json_expect": {
+        "ok": true,
+        "db": true
+      }
+    }
+  ],
+  "sitemaps": [
+    "https://supportstackpricing.com/sitemap-index.xml",
+    "https://globalhiringcost.com/sitemap-index.xml",
+    "https://marginpayout.com/sitemap.xml",
+    "https://opsstackpricing.com/sitemap-index.xml",
+    "https://creatorstackpricing.com/sitemap-index.xml"
+  ],
+  "tls_hosts": [
+    "supportstackpricing.com",
+    "www.supportstackpricing.com",
+    "globalhiringcost.com",
+    "marginpayout.com",
+    "opsstackpricing.com",
+    "creatorstackpricing.com",
+    "waitlist.supportstackpricing.com"
+  ],
+  "domains": [
+    "supportstackpricing.com",
+    "globalhiringcost.com",
+    "marginpayout.com",
+    "opsstackpricing.com",
+    "creatorstackpricing.com"
+  ],
+  "cert_warn_days": 14,
+  "cert_fail_days": 5,
+  "domain_warn_days": 45,
+  "domain_fail_days": 14,
+  "own_hosts": [
+    "supportstackpricing.com",
+    "globalhiringcost.com",
+    "marginpayout.com",
+    "opsstackpricing.com",
+    "creatorstackpricing.com",
+    "waitlist.supportstackpricing.com"
+  ],
+  "link_check": {
+    "per_host_delay_seconds": 1.5,
+    "timeout_seconds": 20,
+    "max_workers": 8
+  },
+  "known_issues": [
+    {
+      "url": "https://www.papayaglobal.com/pricing/",
+      "status": 404,
+      "note": "Known: Papaya Global pricing URL returns 404 to non-browser user agents (216 GlobalHiringCost pages link to it). A normal browser user agent gets 200, so visitors are likely unaffected. Reported, does not fail the run."
+    }
+  ],
+  "simulate_failure_target": {
+    "id": "simulated-failure",
+    "site": "simulated",
+    "url": "http://127.0.0.1:9/",
+    "kind": "public",
+    "markers": [
+      "never"
+    ],
+    "min_bytes": 1
+  },
+  "link_user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+}

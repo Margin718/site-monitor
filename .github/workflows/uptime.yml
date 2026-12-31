@@ -1,0 +1,47 @@
+name: uptime-monitor
+
+on:
+  schedule:
+    # Every 15 minutes. GitHub may delay scheduled runs when busy.
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      simulate_failure:
+        description: "Add an unreachable test target to verify the failure path (test only)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime-monitor
+  cancel-in-progress: false
+
+jobs:
+  uptime:
+    name: uptime
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Run uptime checks
+        run: |
+          if [ "${{ inputs.simulate_failure }}" = "true" ]; then
+            python3 monitor.py uptime --simulate-failure --out reports
+          else
+            python3 monitor.py uptime --out reports
+          fi
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uptime-report-${{ github.run_id }}
+          path: reports/
+          retention-days: 14
+          if-no-files-found: warn

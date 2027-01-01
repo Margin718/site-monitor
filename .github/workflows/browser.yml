@@ -10,10 +10,6 @@ on:
         description: "Add a calculator check with a wrong expected value to verify the failure path (test only)"
         type: boolean
         default: false
-      render_checkout:
-        description: "Also open each Stripe Payment Link in a browser. Creates real unpaid Checkout Sessions, so leave off unless needed."
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -42,7 +38,6 @@ jobs:
         run: |
           args=""
           if [ "${{ inputs.simulate_failure }}" = "true" ]; then args="$args --simulate-failure"; fi
-          if [ "${{ inputs.render_checkout }}" = "true" ]; then args="$args --render-checkout"; fi
           python3 browser_check.py --out reports $args
       - name: Upload report
         if: always()

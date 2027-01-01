@@ -1,0 +1,54 @@
+name: browser-check
+
+on:
+  schedule:
+    # Daily 08:11 JST (23:11 UTC), after daily-deep-check.
+    - cron: "11 23 * * *"
+  workflow_dispatch:
+    inputs:
+      simulate_failure:
+        description: "Add a calculator check with a wrong expected value to verify the failure path (test only)"
+        type: boolean
+        default: false
+      render_checkout:
+        description: "Also open each Stripe Payment Link in a browser. Creates real unpaid Checkout Sessions, so leave off unless needed."
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-check
+  cancel-in-progress: false
+
+jobs:
+  browser:
+    name: browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright and Chromium
+        run: |
+          python3 -m pip install --disable-pip-version-check "playwright==1.66.1"
+          python3 -m playwright install --with-deps chromium
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Run browser checks
+        run: |
+          args=""
+          if [ "${{ inputs.simulate_failure }}" = "true" ]; then args="$args --simulate-failure"; fi
+          if [ "${{ inputs.render_checkout }}" = "true" ]; then args="$args --render-checkout"; fi
+          python3 browser_check.py --out reports $args
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-report-${{ github.run_id }}
+          path: reports/
+          retention-days: 60
+          if-no-files-found: warn

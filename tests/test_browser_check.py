@@ -41,14 +41,28 @@ class ConfigTests(unittest.TestCase):
     def test_purchase_buttons(self):
         pages = self.cfg["purchase_pages"]
         self.assertEqual(len(pages), 5)
-        hrefs = [b["href"] for p in pages for b in p["buttons"]]
-        self.assertEqual(len(hrefs), 10)
-        self.assertEqual(len(set(hrefs)), 10)
-        for h in hrefs:
-            self.assertRegex(h, r"^https://buy\.stripe\.com/[A-Za-z0-9]+$")
+        self.assertEqual(sum(len(p["buttons"]) for p in pages), 10)
         for p in pages:
+            self.assertEqual([b["checkout_plan"] for b in p["buttons"]], ["monthly", "annual"])
+            attr = "data-checkout" if p["site"] == "marginpayout.com" else "data-checkout-plan"
             for b in p["buttons"]:
-                self.assertTrue(b["payment_link_id"].startswith("plink_"))
+                self.assertEqual(b["checkout_attribute"], attr)
+                self.assertNotIn("href", b)
+        self.assertNotIn("buy.stripe.com", json.dumps(self.cfg))
+
+    def test_checkout_script_detection_is_read_only(self):
+        import browser_check
+        from unittest import mock
+        responses = {
+            "https://example.com/a.js": (200, 'import "./b.js"; const path="/v1/checkout/session";'),
+            "https://example.com/b.js": (200, 'const api="https://api.shintakeco.com";'),
+            "https://example.com/c.js": (200, 'const nothing=1;'),
+        }
+        with mock.patch.object(browser_check, "api_get", side_effect=lambda u: responses[u]) as get:
+            self.assertTrue(browser_check.checkout_script_loaded("https://example.com/", ["/a.js"], self.cfg))
+            self.assertFalse(browser_check.checkout_script_loaded("https://example.com/", ["/c.js"], self.cfg))
+            for call in get.call_args_list:
+                self.assertNotIn("/v1/checkout/session", call.args[0])
 
     def test_scenarios_have_expectations(self):
         for c in self.cfg["calculators"]:

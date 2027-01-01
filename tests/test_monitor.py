@@ -91,6 +91,33 @@ class MonitorTests(unittest.TestCase):
         p, w, info = monitor.check_page_once(t, self.cfg)
         self.assertTrue(p)
 
+    def test_paid_and_api_targets(self):
+        import json, os
+        from unittest import mock
+        here = os.path.dirname(os.path.abspath(monitor.__file__))
+        with open(os.path.join(here, "targets.json"), encoding="utf-8") as f:
+            cfg = json.load(f)
+        self.assertNotIn("buy.stripe.com", json.dumps(cfg))
+        paid = [t for t in cfg["pages"] if t["kind"] == "paid"]
+        self.assertEqual(len(paid), 5)
+        for t in paid:
+            attr = "data-checkout" if t["site"] == "marginpayout.com" else "data-checkout-plan"
+            for plan in ("monthly", "annual"):
+                self.assertIn('%s="%s"' % (attr, plan), t["markers"])
+        health = [t for t in cfg["pages"] if t["url"] == "https://api.shintakeco.com/health"]
+        self.assertEqual(len(health), 1)
+        def response(status, body):
+            return {"ok": True, "status": status, "headers": {}, "body": body, "elapsed_ms": 10, "chain": [], "final_url": health[0]["url"]}
+        cases = [
+            (200, b'{"ok":true,"service":"shintake-account-api"}', True),
+            (200, b'{"ok":false,"service":"shintake-account-api"}', False),
+            (503, b'{"ok":true,"service":"shintake-account-api"}', False),
+        ]
+        for status, body, expected in cases:
+            with mock.patch.object(monitor, "fetch", return_value=response(status, body)):
+                problems, _, _ = monitor.check_page_once(health[0], cfg)
+            self.assertEqual(not problems, expected, (status, body, problems))
+
     def test_canonical_external(self):
         self.assertEqual(monitor.canonical_external("https://payhip.com/b/1Pf6G?utm_source=a&utm_content=b"), "https://payhip.com/b/1Pf6G")
         self.assertEqual(monitor.canonical_external("https://x.com/?fpr=abc&utm_source=a"), "https://x.com/?fpr=abc")

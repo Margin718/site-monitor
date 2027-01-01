@@ -433,20 +433,16 @@
       "url": "https://marginpayout.com/ledger",
       "buttons": [
         {
-          "sel": "a[data-checkout=monthly]",
-          "href": "https://buy.stripe.com/5kQ9AVebVcB17q56xD4ow00",
-          "text_contains": "$12/mo",
-          "payment_link_id": "plink_1UoilLPtTaubHLRoZFhu7QBs",
-          "product": "MarginPayout Ledger Pro",
-          "amount_usd": "$12.00"
+          "sel": "button[data-checkout=\"monthly\"]",
+          "checkout_attribute": "data-checkout",
+          "checkout_plan": "monthly",
+          "text_contains": "$12/mo"
         },
         {
-          "sel": "a[data-checkout=annual]",
-          "href": "https://buy.stripe.com/9B64gB9VF9oP6m1e054ow01",
-          "text_contains": "$89/yr",
-          "payment_link_id": "plink_1UoilOPtTaubHLRo3bS81KaL",
-          "product": "MarginPayout Ledger Pro",
-          "amount_usd": "$89.00"
+          "sel": "button[data-checkout=\"annual\"]",
+          "checkout_attribute": "data-checkout",
+          "checkout_plan": "annual",
+          "text_contains": "$89/yr"
         }
       ]
     },
@@ -457,19 +453,15 @@
       "buttons": [
         {
           "sel": "#ws-buy-monthly",
-          "href": "https://buy.stripe.com/8x2eVfaZJ8kLbGl1dj4ow03",
-          "text_contains": "$19/mo",
-          "payment_link_id": "plink_1UojvfPtTaubHLRo4mLP30mh",
-          "product": "SupportStackPricing Budget Pro",
-          "amount_usd": "$19.00"
+          "checkout_attribute": "data-checkout-plan",
+          "checkout_plan": "monthly",
+          "text_contains": "$19/mo"
         },
         {
           "sel": "#ws-buy-annual",
-          "href": "https://buy.stripe.com/aFa6oJebV58zcKpaNT4ow02",
-          "text_contains": "$149/yr",
-          "payment_link_id": "plink_1Uojv2PtTaubHLRoBQKx7c01",
-          "product": "SupportStackPricing Budget Pro",
-          "amount_usd": "$149.00"
+          "checkout_attribute": "data-checkout-plan",
+          "checkout_plan": "annual",
+          "text_contains": "$149/yr"
         }
       ]
     },
@@ -480,19 +472,15 @@
       "buttons": [
         {
           "sel": "#ws-buy-monthly",
-          "href": "https://buy.stripe.com/8x2eVf4Bl0Sj7q56xD4ow06",
-          "text_contains": "$29/mo",
-          "payment_link_id": "plink_1UoxygPtTaubHLRo49wpzTyt",
-          "product": "GlobalHiringCost EOR Budget Pro",
-          "amount_usd": "$29.00"
+          "checkout_attribute": "data-checkout-plan",
+          "checkout_plan": "monthly",
+          "text_contains": "$29/mo"
         },
         {
           "sel": "#ws-buy-annual",
-          "href": "https://buy.stripe.com/9B6bJ3ebVasTbGl9JP4ow07",
-          "text_contains": "$199/yr",
-          "payment_link_id": "plink_1UoxyjPtTaubHLRoLUSderM5",
-          "product": "GlobalHiringCost EOR Budget Pro",
-          "amount_usd": "$199.00"
+          "checkout_attribute": "data-checkout-plan",
+          "checkout_plan": "annual",
+          "text_contains": "$199/yr"
         }
       ]
     },
@@ -503,19 +491,15 @@
       "buttons": [
         {
           "sel": "#ws-buy-monthly",
-          "href": "https://buy.stripe.com/5kQaEZ8RB1WncKp09f4ow04",
-          "text_contains": "$19/mo",
-          "payment_link_id": "plink_1Uoxy3PtTaubHLRomX7FwTBI",
-          "product": "OpsStackPricing Budget Pro",
-          "amount_usd": "$19.00"
+          "checkout_attribute": "data-checkout-plan",
+          "checkout_plan": "monthly",
+          "text_contains": "$19/mo"
         },
         {
           "sel": "#ws-buy-annual",
-          "href": "https://buy.stripe.com/eVq28tc3NdF5bGle054ow05",
-          "text_contains": "$149/yr",
-          "payment_link_id": "plink_1Uoxy5PtTaubHLRoWUgTLDJt",
-          "product": "OpsStackPricing Budget Pro",
-          "amount_usd": "$149.00"
+          "checkout_attribute": "data-checkout-plan",
+          "checkout_plan": "annual",
+          "text_contains": "$149/yr"
         }
       ]
     },
@@ -526,26 +510,20 @@
       "buttons": [
         {
           "sel": "#ws-buy-monthly",
-          "href": "https://buy.stripe.com/3cI9AVgk39oP4dT3lr4ow08",
-          "text_contains": "$19/mo",
-          "payment_link_id": "plink_1UozC5PtTaubHLRoL16m4Xz7",
-          "product": "CreatorStackPricing Budget Pro",
-          "amount_usd": "$19.00"
+          "checkout_attribute": "data-checkout-plan",
+          "checkout_plan": "monthly",
+          "text_contains": "$19/mo"
         },
         {
           "sel": "#ws-buy-annual",
-          "href": "https://buy.stripe.com/5kQ5kFgk39oPbGl1dj4ow09",
-          "text_contains": "$149/yr",
-          "payment_link_id": "plink_1UozC7PtTaubHLRoMKQ8zgyj",
-          "product": "CreatorStackPricing Budget Pro",
-          "amount_usd": "$149.00"
+          "checkout_attribute": "data-checkout-plan",
+          "checkout_plan": "annual",
+          "text_contains": "$149/yr"
         }
       ]
     }
   ],
-  "payment_link_api": "https://merchant-ui-api.stripe.com/payment-links/",
-  "checkout_render": {
-    "_comment": "Optional. Opening a Payment Link creates a real (unpaid) Checkout Session in Stripe, which shows up as an expired/abandoned checkout 24h later. Keep this off for scheduled runs.",
-    "usd_rate_note": "Adaptive Pricing shows local currency; the check switches to USD before comparing the amount."
-  }
+  "checkout_api": "https://api.shintakeco.com",
+  "checkout_path": "/v1/checkout/session",
+  "checkout_health": "https://api.shintakeco.com/health"
 }

@@ -175,6 +175,9 @@ def check_page_once(t, cfg):
         for k, v in t.get("json_expect", {}).items():
             if data.get(k) != v:
                 problems.append("JSON field %s=%r, expected %r" % (k, data.get(k), v))
+        for m in t.get("markers", []):
+            if m not in text:
+                problems.append("expected text missing: %r" % m)
         info["json"] = data
         return problems, warnings, info
     for m in t.get("markers", []):

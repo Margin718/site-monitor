@@ -16,10 +16,11 @@
 |---|---|
 | 各サイトのトップ | HTTP 200、想定テキスト（サイト名・事前登録APIの参照・メール入力欄）、HTMLであること、最小サイズ、セキュリティヘッダー（X-Content-Type-Options、CSP frame-ancestors） |
 | 主要ツール | Support: ai-resolution-calculator, switching-savings-calculator / GlobalHiringCost: employer-cost-calculator / MarginPayout: etsy-fee-calculator, ebay-fee-calculator / Ops: stack-builder, demo / Creator: switching-savings-calculator |
-| 有料アプリ | support・globalhiringcost・ops・creator の /workspace/、marginpayout の /ledger。想定テキスト、Stripe購入リンクの存在、CSP frame-ancestors 'self' と X-Frame-Options SAMEORIGIN、ページが読むCSS/JSが200で返ること |
+| 有料アプリ | support・globalhiringcost・ops・creator の /workspace/、marginpayout の /ledger。想定テキスト、月額・年額の購入ボタン（data-checkout-plan / data-checkout）の存在、CSP frame-ancestors 'self' と X-Frame-Options SAMEORIGIN、ページが読むCSS/JSが200で返ること |
 | 事前登録API | GET https://waitlist.supportstackpricing.com/api/waitlist/health が 200 で {"ok":true,"db":true} |
+| 決済API | GET https://api.shintakeco.com/health が 200 で "ok":true。購入セッション作成のエンドポイントは呼ばない |
 | サイトマップ | 4サイトの sitemap-index.xml と marginpayout.com/sitemap.xml が200で正しいXML |
-| TLS/DNS | 7ホスト（5ドメイン + www.supportstackpricing.com + waitlist）の名前解決、証明書の有効性と期限（残り14日未満で警告、5日未満で失敗） |
+| TLS/DNS | 8ホスト（5ドメイン + www.supportstackpricing.com + waitlist + api.shintakeco.com）の名前解決、証明書の有効性と期限（残り14日未満で警告、5日未満で失敗） |
 | 応答時間 | 4秒超で警告、15秒超で失敗 |
 
 誤報対策: 1回の実行の中で、問題があった対象だけ20秒おきに最大3回確認し、3回とも失敗したときだけ実行を失敗にします。途中で回復した場合は「recovered on retry」と記録します。
@@ -86,7 +87,7 @@ workflow: .github/workflows/keepalive.yml（毎月1日 12:17 JST、手動実行�
 
 ## browser-check（毎日 08:11 JST、workflow: .github/workflows/browser.yml）
 
-ヘッドレス Chromium（Playwright）で、計算機が実際に正しい結果を出すか、購入ボタンが有効な Stripe Payment Link につながっているかを確認します。設定は browser_targets.json、本体は browser_check.py。
+ヘッドレス Chromium（Playwright）で、計算機が実際に正しい結果を出すか、購入ボタンと決済APIの状態を確認します。設定は browser_targets.json、本体は browser_check.py。
 
 ### 計算機（7ページ、16シナリオ）
 
@@ -106,13 +107,12 @@ workflow: .github/workflows/keepalive.yml（毎月1日 12:17 JST、手動実行�
 
 ### 購入ボタン（5ページ、10ボタン）
 
-- ボタンが存在し、表示されていて、想定の https://buy.stripe.com/... にリンクし、ボタンの文字に想定価格（$12/mo など）があること
-- ページに想定外の Stripe リンクが増えていないこと
-- Payment Link が Stripe 側に存在すること。チェックアウト画面自身が呼ぶ公開エンドポイント merchant-ui-api.stripe.com/payment-links/<id> を使い、生きているリンクは plink_ ID を返し、無いリンクは 404 になります
+- ボタンが存在し、表示され、有効で、月額・年額に対応する data-checkout-plan（MarginPayout は data-checkout）があり、ボタンの文字に想定価格（$12/mo など）があること
+- ページに旧 Stripe Payment Link が残っていないこと
+- ページが読み込むJavaScriptに https://api.shintakeco.com と /v1/checkout/session が含まれること
+- GET https://api.shintakeco.com/health が 200 で ok=true を返すこと
 
-注意: Payment Link のページを開くと（通常の HTTP GET/HEAD でも、ブラウザでも）、Stripe に本物の Checkout Session が1件作られます。これは24時間後に未払いで期限切れになり、「放棄されたチェックアウト」として売上データに混ざります。そのため定期実行では Payment Link を開きません。手動実行で render_checkout を true にすると、各リンクをブラウザで開いて商品名・USD金額・カード入力欄まで確認しますが、その分セッションが作られます。
-
-merchant-ui-api は Stripe の公開ドキュメントにある API ではないため、仕様が変わると確認できなくなる可能性があります。その場合は「確認できず」ではなく失敗として出るので、Stripe コネクタで Payment Link の active を確認して切り分けてください。
+購入ボタンのクリックや購入セッション作成のエンドポイントへの通信は行いません（本物の Checkout Session が作られるため）。
 
 ### 誤報対策
 

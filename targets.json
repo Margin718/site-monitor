@@ -47,7 +47,8 @@
       "kind": "paid",
       "markers": [
         "Support Budget Pro Workspace",
-        "buy.stripe.com/"
+        "data-checkout-plan=\"monthly\"",
+        "data-checkout-plan=\"annual\""
       ],
       "min_bytes": 10000,
       "assets": true
@@ -92,7 +93,8 @@
       "kind": "paid",
       "markers": [
         "EOR Budget Pro Workspace",
-        "buy.stripe.com/"
+        "data-checkout-plan=\"monthly\"",
+        "data-checkout-plan=\"annual\""
       ],
       "min_bytes": 10000,
       "assets": true
@@ -147,7 +149,8 @@
       "kind": "paid",
       "markers": [
         "MarginPayout Ledger",
-        "buy.stripe.com/"
+        "data-checkout=\"monthly\"",
+        "data-checkout=\"annual\""
       ],
       "min_bytes": 8000,
       "assets": true
@@ -202,7 +205,8 @@
       "kind": "paid",
       "markers": [
         "RevOps Budget Pro Workspace",
-        "buy.stripe.com/"
+        "data-checkout-plan=\"monthly\"",
+        "data-checkout-plan=\"annual\""
       ],
       "min_bytes": 10000,
       "assets": true
@@ -247,7 +251,8 @@
       "kind": "paid",
       "markers": [
         "Creator Budget Pro Workspace",
-        "buy.stripe.com/"
+        "data-checkout-plan=\"monthly\"",
+        "data-checkout-plan=\"annual\""
       ],
       "min_bytes": 10000,
       "assets": true
@@ -274,6 +279,19 @@
         "ok": true,
         "db": true
       }
+    },
+    {
+      "id": "shintakeco-api-health",
+      "site": "api.shintakeco.com",
+      "url": "https://api.shintakeco.com/health",
+      "kind": "api",
+      "markers": [
+        "\"ok\":true"
+      ],
+      "min_bytes": 10,
+      "json_expect": {
+        "ok": true
+      }
     }
   ],
   "sitemaps": [
@@ -290,7 +308,8 @@
     "marginpayout.com",
     "opsstackpricing.com",
     "creatorstackpricing.com",
-    "waitlist.supportstackpricing.com"
+    "waitlist.supportstackpricing.com",
+    "api.shintakeco.com"
   ],
   "domains": [
     "supportstackpricing.com",

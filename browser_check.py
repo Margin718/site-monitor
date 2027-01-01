@@ -1,19 +1,14 @@
 #!/usr/bin/env python3
 """Browser checks for the 5 sites: key calculators compute expected results, and
-purchase buttons point to live Stripe Payment Links.
+purchase buttons are configured for the checkout API.
 
-Why purchase links are not opened by default:
-  Every request that loads a Payment Link page (even plain HTTP GET/HEAD, and every
-  browser visit) makes Stripe create a real Checkout Session. That session expires
-  unpaid after 24h and shows up as an "abandoned checkout", which pollutes the sales
-  data. So the scheduled check verifies:
-    1. the button exists, is visible, and links to the expected https://buy.stripe.com/... URL
+The check only reads pages, scripts and the API health endpoint. It never clicks
+purchase buttons or calls the checkout session endpoint, because that would create
+real Stripe Checkout Sessions. It verifies:
+    1. the button exists, is visible and enabled, and has the expected plan attribute
     2. the button text shows the expected price
-    3. the Payment Link exists on Stripe, via the public endpoint the checkout page itself
-       calls (merchant-ui-api.stripe.com/payment-links/<id>). This does NOT create a session.
-       An unknown link returns 404; a live one returns its plink_ id.
-  --render-checkout additionally opens each Payment Link in the browser and checks the
-  product name, USD amount and card form. Use it only manually (it creates sessions).
+    3. the page loads a script containing the checkout API address and path
+    4. the checkout API health endpoint returns {"ok": true}
 
 Exit code 0 = all OK, 1 = at least one check failed after retries, 2 = checker itself broke.
 """
@@ -25,6 +20,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone, timedelta
 
@@ -122,14 +118,40 @@ async def run_scenario(browser, calc, sc, cfg, block_stripe=True):
 
 
 def api_get(url, timeout=20):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Origin": "https://buy.stripe.com", "Referer": "https://buy.stripe.com/", "Accept": "application/json"})
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.status, r.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
         return e.code, e.read().decode("utf-8", "replace") if e.fp else ""
     except Exception as e:
-        raise InfraError("payment link lookup failed: %s" % str(e)[:160])
+        raise InfraError("GET %s failed: %s" % (url, str(e)[:160]))
+
+
+IMPORT_RE = re.compile(r"""(?:\bfrom\s*|\bimport\s*\(?\s*)["'](\.{1,2}/[^"']+|/[^/"'][^"']*)["']""")
+
+
+def checkout_script_loaded(page_url, scripts, cfg):
+    """Read same-origin scripts and their imports; never call the checkout endpoint."""
+    origin = urllib.parse.urlsplit(page_url)
+    queue = [urllib.parse.urljoin(page_url, u) for u in scripts]
+    seen = set()
+    has_api = has_path = False
+    while queue and len(seen) < 40:
+        u = queue.pop(0)
+        parts = urllib.parse.urlsplit(u)
+        if u in seen or parts.netloc != origin.netloc or "/cdn-cgi/" in parts.path:
+            continue
+        seen.add(u)
+        status, body = api_get(u)
+        if status != 200:
+            raise InfraError("script %s returned HTTP %s" % (u, status))
+        has_api = has_api or cfg["checkout_api"] in body
+        has_path = has_path or cfg["checkout_path"] in body
+        if has_api and has_path:
+            return True
+        queue.extend(urllib.parse.urljoin(u, m) for m in IMPORT_RE.findall(body))
+    return False
 
 
 async def check_purchase_page(browser, pp, cfg):
@@ -137,6 +159,8 @@ async def check_purchase_page(browser, pp, cfg):
     page = await ctx.new_page()
     results = []
     try:
+        # Safety net: block any request that would create a checkout session.
+        await ctx.route("**/v1/checkout/session**", lambda route: route.abort())
         try:
             resp = await page.goto(pp["url"], wait_until="load", timeout=cfg["navigation_timeout_ms"])
         except Exception as e:
@@ -145,11 +169,22 @@ async def check_purchase_page(browser, pp, cfg):
             raise InfraError("HTTP %s" % (resp.status if resp else "no response"))
         await page.wait_for_timeout(cfg["settle_ms"])
         found = await page.evaluate("() => [...document.querySelectorAll('a[href*=\"buy.stripe.com\"], a[href*=\"checkout.stripe.com\"]')].map(a => a.href)")
-        expected_hrefs = {b["href"] for b in pp["buttons"]}
         page_problems = []
-        extra = sorted(set(found) - expected_hrefs)
-        if extra:
-            page_problems.append("unexpected Stripe link(s) on page: " + ", ".join(extra))
+        if found:
+            page_problems.append("unexpected legacy Stripe link(s) on page: " + ", ".join(sorted(set(found))))
+        scripts = await page.evaluate("() => [...document.querySelectorAll('script[src]')].map(s => s.src)")
+        if not checkout_script_loaded(pp["url"], scripts, cfg):
+            page_problems.append("no page script references checkout API %s%s" % (cfg["checkout_api"], cfg["checkout_path"]))
+        status, body = api_get(cfg["checkout_health"])
+        if status != 200:
+            page_problems.append("checkout API health returned HTTP %s" % status)
+        else:
+            try:
+                healthy = json.loads(body).get("ok") is True
+            except Exception:
+                healthy = False
+            if not healthy:
+                page_problems.append("checkout API health is not ok")
         for b in pp["buttons"]:
             probs = []
             loc = page.locator(b["sel"])
@@ -158,70 +193,18 @@ async def check_purchase_page(browser, pp, cfg):
                 probs.append("button not found: %s" % b["sel"])
             else:
                 el = loc.first
-                href = await el.get_attribute("href")
+                plan = await el.get_attribute(b["checkout_attribute"])
                 text = norm(await el.inner_text())
-                if href != b["href"]:
-                    probs.append("button %s links to %s, expected %s" % (b["sel"], href, b["href"]))
+                if plan != b["checkout_plan"]:
+                    probs.append("button %s has %s=%s, expected %s" % (b["sel"], b["checkout_attribute"], plan, b["checkout_plan"]))
                 if not await el.is_visible():
                     probs.append("button %s is not visible" % b["sel"])
+                if not await el.is_enabled():
+                    probs.append("button %s is disabled" % b["sel"])
                 if norm(b["text_contains"]) not in text:
                     probs.append("button %s text '%s' does not show %s" % (b["sel"], text, b["text_contains"]))
-                if href == b["href"]:
-                    link_id = href.rstrip("/").split("/")[-1]
-                    status, body = api_get(cfg["payment_link_api"] + link_id)
-                    if status == 404:
-                        probs.append("Stripe says Payment Link %s does not exist (404) - link deactivated or wrong" % link_id)
-                    elif status != 200:
-                        raise InfraError("payment link lookup HTTP %s for %s" % (status, link_id))
-                    else:
-                        try:
-                            data = json.loads(body)
-                        except Exception:
-                            raise InfraError("payment link lookup returned non-JSON for %s" % link_id)
-                        if data.get("id") != b["payment_link_id"]:
-                            probs.append("Payment Link %s resolved to %s, expected %s" % (link_id, data.get("id"), b["payment_link_id"]))
-            results.append({"button": b["sel"], "href": b["href"], "problems": probs})
+            results.append({"button": b["sel"], "checkout_plan": b["checkout_plan"], "problems": probs})
         return results, page_problems
-    finally:
-        await ctx.close()
-
-
-async def render_checkout(browser, b, cfg):
-    """Opens the Payment Link in a browser. Creates a real unpaid Checkout Session."""
-    ctx = await browser.new_context(user_agent=UA, locale="en-US", viewport={"width": 1366, "height": 1000})
-    page = await ctx.new_page()
-    try:
-        try:
-            resp = await page.goto(b["href"], wait_until="domcontentloaded", timeout=cfg["navigation_timeout_ms"])
-        except Exception as e:
-            raise InfraError("checkout did not load: %s" % str(e).splitlines()[0][:200])
-        if resp is None or resp.status >= 400:
-            raise CheckFailed("Payment Link page HTTP %s" % (resp.status if resp else "no response"))
-        try:
-            await page.get_by_text(b["product"]).first.wait_for(timeout=25000)
-        except Exception:
-            body = norm(await page.inner_text("body"))
-            raise CheckFailed("checkout page does not show product '%s'. Page text: %s" % (b["product"], body[:200]))
-        # Adaptive Pricing may show local currency; switch to USD if a USD option exists.
-        usd = page.get_by_role("button", name="USD")
-        if await usd.count():
-            try:
-                await usd.first.click(timeout=5000)
-                await page.wait_for_timeout(1500)
-            except Exception:
-                pass
-        body = norm(await page.inner_text("body"))
-        probs = []
-        host = page.url.split("/")[2]
-        if host not in ("buy.stripe.com", "checkout.stripe.com"):
-            probs.append("ended on unexpected host %s" % host)
-        if b["amount_usd"] not in body:
-            probs.append("USD amount %s not shown on checkout" % b["amount_usd"])
-        if "Card information" not in body and "Card number" not in body:
-            probs.append("card form not shown")
-        if probs:
-            raise CheckFailed("; ".join(probs))
-        return {}
     finally:
         await ctx.close()
 
@@ -278,12 +261,6 @@ async def main_async(args):
             r.update({"id": pp["id"], "site": pp["site"], "url": pp["url"], "kind": "purchase-buttons", "scenario": "%d buttons" % len(pp["buttons"]), "buttons": holder.get("res")})
             results.append(r)
             print("%s %s %s" % ("OK  " if r["ok"] else "FAIL", pp["id"], "; ".join(r["problems"])), flush=True)
-            if args.render_checkout:
-                for b in pp["buttons"]:
-                    rr = await with_retries(lambda b=b: render_checkout(browser, b, cfg), attempts, delay, b["href"])
-                    rr.update({"id": pp["id"] + ":render", "site": pp["site"], "url": b["href"], "kind": "checkout-render", "scenario": b["product"] + " " + b["amount_usd"]})
-                    results.append(rr)
-                    print("%s %s render %s %s" % ("OK  " if rr["ok"] else "FAIL", pp["id"], b["href"], "; ".join(rr["problems"])), flush=True)
         await browser.close()
     return results
 
@@ -328,7 +305,6 @@ def main():
     ap.add_argument("--out", default="reports")
     ap.add_argument("--only", help="comma-separated check ids")
     ap.add_argument("--simulate-failure", action="store_true")
-    ap.add_argument("--render-checkout", action="store_true", help="open each Payment Link in a browser (creates real unpaid Checkout Sessions)")
     ap.add_argument("--no-retry", action="store_true")
     args = ap.parse_args()
     started = datetime.now(JST).strftime("%Y-%m-%d %H:%M:%S JST")

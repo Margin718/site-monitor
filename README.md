@@ -83,3 +83,44 @@ workflow: .github/workflows/keepalive.yml（毎月1日 12:17 JST、手動実行�
 - uptime --simulate-failure: simulated-failure のみ失敗、終了コード 1。
 - daily: 終了コード 0、警告3件（欠けた #アンカー 87件、外部リンク29件がボット拒否などで確認できず、marginpayout.com のドメイン期限照会が RDAP タイムアウト）。警告は実行を失敗にしない。
 - リポジトリに入れるファイルに秘密情報・個人情報は含まれていない。__pycache__ とローカルのレポートはリポジトリ用フォルダから除いた。
+
+## browser-check（毎日 08:11 JST、workflow: .github/workflows/browser.yml）
+
+ヘッドレス Chromium（Playwright）で、計算機が実際に正しい結果を出すか、購入ボタンが有効な Stripe Payment Link につながっているかを確認します。設定は browser_targets.json、本体は browser_check.py。
+
+### 計算機（7ページ、16シナリオ）
+
+各ページを開き、初期表示の結果を期待値と比べます。さらに入力を1つ変えて再計算させ、変わった後の結果も比べます（JavaScriptが動かず初期表示のまま、という故障も見つけるため）。
+
+| サイト | ページ | 見る値 |
+|---|---|---|
+| MarginPayout | etsy-fee-calculator | 利益・手取り・手数料合計（初期値、$50に変更） |
+| MarginPayout | ebay-fee-calculator | 利益・手取り・手数料合計（初期値、$100に変更） |
+| GlobalHiringCost | employer-cost-calculator | 法定費用・福利厚生・年間合計・月額・倍率（ドイツ、米国、$60,000×3人） |
+| SupportStackPricing | ai-resolution-calculator | 比較表の上位行と行数（5席、10席） |
+| SupportStackPricing | switching-savings-calculator | 現在・代替・差額（10席、20席） |
+| OpsStackPricing | stack-builder | 月額合計・年額合計・節約額（10席、20席） |
+| CreatorStackPricing | switching-savings-calculator | 最安プランと表の1行目（10,000人、20,000人）、同ページの収益プランナー |
+
+期待値は 2027-01-01 の公開サイトから取り、Etsy・eBay は手数料の式で手計算して一致を確認しています。料金や手数料を意図して変えたときは browser_targets.json の期待値も更新してください。
+
+### 購入ボタン（5ページ、10ボタン）
+
+- ボタンが存在し、表示されていて、想定の https://buy.stripe.com/... にリンクし、ボタンの文字に想定価格（$12/mo など）があること
+- ページに想定外の Stripe リンクが増えていないこと
+- Payment Link が Stripe 側に存在すること。チェックアウト画面自身が呼ぶ公開エンドポイント merchant-ui-api.stripe.com/payment-links/<id> を使い、生きているリンクは plink_ ID を返し、無いリンクは 404 になります
+
+注意: Payment Link のページを開くと（通常の HTTP GET/HEAD でも、ブラウザでも）、Stripe に本物の Checkout Session が1件作られます。これは24時間後に未払いで期限切れになり、「放棄されたチェックアウト」として売上データに混ざります。そのため定期実行では Payment Link を開きません。手動実行で render_checkout を true にすると、各リンクをブラウザで開いて商品名・USD金額・カード入力欄まで確認しますが、その分セッションが作られます。
+
+merchant-ui-api は Stripe の公開ドキュメントにある API ではないため、仕様が変わると確認できなくなる可能性があります。その場合は「確認できず」ではなく失敗として出るので、Stripe コネクタで Payment Link の active を確認して切り分けてください。
+
+### 誤報対策
+
+各チェックは失敗したときだけ20秒おきに最大3回やり直し、3回とも失敗したときだけ実行を失敗にします。失敗すると Summary と ::error に、チェック名・シナリオ・期待値・実際の表示が出ます。レポートは artifact browser-report-<run_id>（60日）。
+
+手動実行の simulate_failure を true にすると、わざと期待値を間違えた計算機チェックを1件足し、その実行だけ失敗します。
+
+ローカル:
+    pip install playwright==1.66.1 && python3 -m playwright install chromium
+    python3 browser_check.py --out reports
+    python3 browser_check.py --simulate-failure --out reports

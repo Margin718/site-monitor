@@ -1,0 +1,551 @@
+{
+  "_comment": "Browser checks for key calculators and purchase buttons. Expected values were read from the live sites on 2027-01-01 and cross-checked by hand (Etsy/eBay fee math). If a price or fee is intentionally changed, update the expected values here.",
+  "attempts": 3,
+  "retry_delay_seconds": 20,
+  "navigation_timeout_ms": 45000,
+  "settle_ms": 1200,
+  "calculators": [
+    {
+      "id": "margin-etsy-calculator",
+      "site": "marginpayout.com",
+      "url": "https://marginpayout.com/etsy-fee-calculator",
+      "scenarios": [
+        {
+          "name": "default ($30 item + $5 shipping, $8 cost, $3.50 shipping cost)",
+          "steps": [],
+          "expect": [
+            {
+              "sel": ".calc-results .stat--hero strong",
+              "text": "$19.72",
+              "label": "Profit"
+            },
+            {
+              "sel": ".calc-results .stat >> nth=1 >> strong",
+              "text": "$31.22",
+              "label": "Net payout"
+            },
+            {
+              "sel": ".calc-results tr.is-total >> nth=0",
+              "contains": "$3.78",
+              "label": "Total fees"
+            }
+          ]
+        },
+        {
+          "name": "sale price changed to $50",
+          "steps": [
+            {
+              "fill": "input[name=itemPrice]",
+              "value": "50"
+            }
+          ],
+          "expect": [
+            {
+              "sel": ".calc-results .stat--hero strong",
+              "text": "$37.82",
+              "label": "Profit"
+            },
+            {
+              "sel": ".calc-results .stat >> nth=1 >> strong",
+              "text": "$49.32",
+              "label": "Net payout"
+            },
+            {
+              "sel": ".calc-results tr.is-total >> nth=0",
+              "contains": "$5.68",
+              "label": "Total fees"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "margin-ebay-calculator",
+      "site": "marginpayout.com",
+      "url": "https://marginpayout.com/ebay-fee-calculator",
+      "scenarios": [
+        {
+          "name": "default ($400 item, $24 sales tax)",
+          "steps": [],
+          "expect": [
+            {
+              "sel": ".calc-results .stat--hero strong",
+              "text": "$161.94",
+              "label": "Profit"
+            },
+            {
+              "sel": ".calc-results .stat >> nth=1 >> strong",
+              "text": "$341.94",
+              "label": "Net payout"
+            },
+            {
+              "sel": ".calc-results tr.is-total >> nth=0",
+              "contains": "$58.06",
+              "label": "Total fees"
+            }
+          ]
+        },
+        {
+          "name": "sale price changed to $100",
+          "steps": [
+            {
+              "fill": "input[name=itemPrice]",
+              "value": "100"
+            }
+          ],
+          "expect": [
+            {
+              "sel": ".calc-results .stat--hero strong",
+              "text": "−$97.26",
+              "label": "Profit"
+            },
+            {
+              "sel": ".calc-results .stat >> nth=1 >> strong",
+              "text": "$82.74",
+              "label": "Net payout"
+            },
+            {
+              "sel": ".calc-results tr.is-total >> nth=0",
+              "contains": "$17.26",
+              "label": "Total fees"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hiring-employer-cost-calculator",
+      "site": "globalhiringcost.com",
+      "url": "https://globalhiringcost.com/employer-cost-calculator/",
+      "scenarios": [
+        {
+          "name": "default (Germany, $60,000, 1 person, 5% benefits)",
+          "steps": [],
+          "expect": [
+            {
+              "sel": "[data-out=statutory]",
+              "text": "$12,780"
+            },
+            {
+              "sel": "[data-out=benefits]",
+              "text": "$3,000"
+            },
+            {
+              "sel": "[data-out=total]",
+              "text": "$75,780"
+            },
+            {
+              "sel": "[data-out=monthly]",
+              "text": "$6,315"
+            },
+            {
+              "sel": "[data-out=multiplier]",
+              "text": "1.26×"
+            }
+          ]
+        },
+        {
+          "name": "country changed to United States",
+          "steps": [
+            {
+              "select": "#burden-country",
+              "value": "united-states"
+            }
+          ],
+          "expect": [
+            {
+              "sel": "[data-out=statutory]",
+              "text": "$4,632"
+            },
+            {
+              "sel": "[data-out=total]",
+              "text": "$67,632"
+            },
+            {
+              "sel": "[data-out=multiplier]",
+              "text": "1.13×"
+            }
+          ]
+        },
+        {
+          "name": "Germany, headcount 3",
+          "steps": [
+            {
+              "select": "#burden-country",
+              "value": "germany"
+            },
+            {
+              "fill": "#burden-heads",
+              "value": "3"
+            }
+          ],
+          "expect": [
+            {
+              "sel": "[data-out=statutory]",
+              "text": "$38,340"
+            },
+            {
+              "sel": "[data-out=total]",
+              "text": "$227,340"
+            },
+            {
+              "sel": "[data-out=monthly]",
+              "text": "$18,945"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "support-ai-resolution-calculator",
+      "site": "supportstackpricing.com",
+      "url": "https://supportstackpricing.com/ai-resolution-calculator/",
+      "scenarios": [
+        {
+          "name": "default (5 agents, 5,000 tickets, 50% AI, annual)",
+          "steps": [],
+          "expect": [
+            {
+              "sel": "[data-calc-tbody] tr >> nth=0",
+              "contains_all": [
+                "Zendesk",
+                "$3,807.50",
+                "$45,690"
+              ]
+            },
+            {
+              "sel": "[data-calc-tbody] tr >> nth=1",
+              "contains_all": [
+                "Freshdesk",
+                "$1,320"
+              ]
+            },
+            {
+              "sel": "[data-calc-tbody] tr >> nth=9",
+              "contains_all": [
+                "Crisp",
+                "$208.89"
+              ]
+            },
+            {
+              "sel": "[data-calc-tbody] tr",
+              "count": 10
+            }
+          ]
+        },
+        {
+          "name": "agents changed to 10",
+          "steps": [
+            {
+              "fill": "[data-input-agents-num]",
+              "value": "10"
+            }
+          ],
+          "expect": [
+            {
+              "sel": "[data-calc-tbody] tr >> nth=0",
+              "contains_all": [
+                "Zendesk",
+                "$3,865",
+                "$46,380"
+              ]
+            },
+            {
+              "sel": "[data-calc-tbody] tr >> nth=1",
+              "contains_all": [
+                "Freshdesk",
+                "$1,415"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "support-switching-calculator",
+      "site": "supportstackpricing.com",
+      "url": "https://supportstackpricing.com/switching-savings-calculator/",
+      "scenarios": [
+        {
+          "name": "default (10 agents, Zendesk vs Freshdesk)",
+          "steps": [],
+          "expect": [
+            {
+              "sel": "[data-switch-result]",
+              "contains_all": [
+                "$1,915/mo",
+                "$778/mo",
+                "$1,137"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "agents changed to 20",
+          "steps": [
+            {
+              "fill": "[data-input-agents-num]",
+              "value": "20"
+            }
+          ],
+          "expect": [
+            {
+              "sel": "[data-switch-result]",
+              "contains_all": [
+                "$2,030/mo",
+                "$968/mo",
+                "$1,062"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ops-stack-builder",
+      "site": "opsstackpricing.com",
+      "url": "https://opsstackpricing.com/stack-builder/",
+      "scenarios": [
+        {
+          "name": "default (Make + ClickUp + Pipedrive, 10 seats, annual entry)",
+          "steps": [],
+          "expect": [
+            {
+              "sel": "[data-sb-total-mo]",
+              "text": "$302/mo"
+            },
+            {
+              "sel": "[data-sb-total-yr]",
+              "text": "$3,624/yr"
+            },
+            {
+              "sel": "[data-sb-savings]",
+              "contains": "$1,860/yr"
+            },
+            {
+              "sel": "[data-sb-tbody] tr >> nth=0",
+              "contains_all": [
+                "Make",
+                "$72/mo"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "seats changed to 20",
+          "steps": [
+            {
+              "fill": "#sb-seats",
+              "value": "20"
+            }
+          ],
+          "expect": [
+            {
+              "sel": "[data-sb-total-mo]",
+              "text": "$532/mo"
+            },
+            {
+              "sel": "[data-sb-total-yr]",
+              "text": "$6,384/yr"
+            },
+            {
+              "sel": "[data-sb-tbody] tr >> nth=1",
+              "contains_all": [
+                "ClickUp",
+                "$180/mo"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "creator-switching-calculator",
+      "site": "creatorstackpricing.com",
+      "url": "https://creatorstackpricing.com/switching-savings-calculator/",
+      "scenarios": [
+        {
+          "name": "default (10,000 subscribers, $2,000/mo sales, annual)",
+          "steps": [],
+          "expect": [
+            {
+              "sel": "[data-summary-slot]",
+              "contains_all": [
+                "GetResponse",
+                "$64.78/mo"
+              ]
+            },
+            {
+              "sel": "[data-results-slot] tr >> nth=1",
+              "contains_all": [
+                "GetResponse",
+                "$64.78/mo",
+                "$777"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "subscribers changed to 20,000",
+          "steps": [
+            {
+              "fill": "#calc-subs-num",
+              "value": "20000"
+            }
+          ],
+          "expect": [
+            {
+              "sel": "[data-summary-slot]",
+              "contains_all": [
+                "Teachable",
+                "$69.00/mo"
+              ]
+            },
+            {
+              "sel": "[data-results-slot] tr >> nth=1",
+              "contains_all": [
+                "Teachable",
+                "$828"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "earnings planner default (same page)",
+          "steps": [],
+          "expect": [
+            {
+              "sel": "#ep-results",
+              "contains_all": [
+                "Teachable + Kit",
+                "$34,017"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "purchase_pages": [
+    {
+      "id": "margin-ledger-buttons",
+      "site": "marginpayout.com",
+      "url": "https://marginpayout.com/ledger",
+      "buttons": [
+        {
+          "sel": "a[data-checkout=monthly]",
+          "href": "https://buy.stripe.com/5kQ9AVebVcB17q56xD4ow00",
+          "text_contains": "$12/mo",
+          "payment_link_id": "plink_1UoilLPtTaubHLRoZFhu7QBs",
+          "product": "MarginPayout Ledger Pro",
+          "amount_usd": "$12.00"
+        },
+        {
+          "sel": "a[data-checkout=annual]",
+          "href": "https://buy.stripe.com/9B64gB9VF9oP6m1e054ow01",
+          "text_contains": "$89/yr",
+          "payment_link_id": "plink_1UoilOPtTaubHLRo3bS81KaL",
+          "product": "MarginPayout Ledger Pro",
+          "amount_usd": "$89.00"
+        }
+      ]
+    },
+    {
+      "id": "support-workspace-buttons",
+      "site": "supportstackpricing.com",
+      "url": "https://supportstackpricing.com/workspace/",
+      "buttons": [
+        {
+          "sel": "#ws-buy-monthly",
+          "href": "https://buy.stripe.com/8x2eVfaZJ8kLbGl1dj4ow03",
+          "text_contains": "$19/mo",
+          "payment_link_id": "plink_1UojvfPtTaubHLRo4mLP30mh",
+          "product": "SupportStackPricing Budget Pro",
+          "amount_usd": "$19.00"
+        },
+        {
+          "sel": "#ws-buy-annual",
+          "href": "https://buy.stripe.com/aFa6oJebV58zcKpaNT4ow02",
+          "text_contains": "$149/yr",
+          "payment_link_id": "plink_1Uojv2PtTaubHLRoBQKx7c01",
+          "product": "SupportStackPricing Budget Pro",
+          "amount_usd": "$149.00"
+        }
+      ]
+    },
+    {
+      "id": "hiring-workspace-buttons",
+      "site": "globalhiringcost.com",
+      "url": "https://globalhiringcost.com/workspace/",
+      "buttons": [
+        {
+          "sel": "#ws-buy-monthly",
+          "href": "https://buy.stripe.com/8x2eVf4Bl0Sj7q56xD4ow06",
+          "text_contains": "$29/mo",
+          "payment_link_id": "plink_1UoxygPtTaubHLRo49wpzTyt",
+          "product": "GlobalHiringCost EOR Budget Pro",
+          "amount_usd": "$29.00"
+        },
+        {
+          "sel": "#ws-buy-annual",
+          "href": "https://buy.stripe.com/9B6bJ3ebVasTbGl9JP4ow07",
+          "text_contains": "$199/yr",
+          "payment_link_id": "plink_1UoxyjPtTaubHLRoLUSderM5",
+          "product": "GlobalHiringCost EOR Budget Pro",
+          "amount_usd": "$199.00"
+        }
+      ]
+    },
+    {
+      "id": "ops-workspace-buttons",
+      "site": "opsstackpricing.com",
+      "url": "https://opsstackpricing.com/workspace/",
+      "buttons": [
+        {
+          "sel": "#ws-buy-monthly",
+          "href": "https://buy.stripe.com/5kQaEZ8RB1WncKp09f4ow04",
+          "text_contains": "$19/mo",
+          "payment_link_id": "plink_1Uoxy3PtTaubHLRomX7FwTBI",
+          "product": "OpsStackPricing Budget Pro",
+          "amount_usd": "$19.00"
+        },
+        {
+          "sel": "#ws-buy-annual",
+          "href": "https://buy.stripe.com/eVq28tc3NdF5bGle054ow05",
+          "text_contains": "$149/yr",
+          "payment_link_id": "plink_1Uoxy5PtTaubHLRoWUgTLDJt",
+          "product": "OpsStackPricing Budget Pro",
+          "amount_usd": "$149.00"
+        }
+      ]
+    },
+    {
+      "id": "creator-workspace-buttons",
+      "site": "creatorstackpricing.com",
+      "url": "https://creatorstackpricing.com/workspace/",
+      "buttons": [
+        {
+          "sel": "#ws-buy-monthly",
+          "href": "https://buy.stripe.com/3cI9AVgk39oP4dT3lr4ow08",
+          "text_contains": "$19/mo",
+          "payment_link_id": "plink_1UozC5PtTaubHLRoL16m4Xz7",
+          "product": "CreatorStackPricing Budget Pro",
+          "amount_usd": "$19.00"
+        },
+        {
+          "sel": "#ws-buy-annual",
+          "href": "https://buy.stripe.com/5kQ5kFgk39oPbGl1dj4ow09",
+          "text_contains": "$149/yr",
+          "payment_link_id": "plink_1UozC7PtTaubHLRoMKQ8zgyj",
+          "product": "CreatorStackPricing Budget Pro",
+          "amount_usd": "$149.00"
+        }
+      ]
+    }
+  ],
+  "payment_link_api": "https://merchant-ui-api.stripe.com/payment-links/",
+  "checkout_render": {
+    "_comment": "Optional. Opening a Payment Link creates a real (unpaid) Checkout Session in Stripe, which shows up as an expired/abandoned checkout 24h later. Keep this off for scheduled runs.",
+    "usd_rate_note": "Adaptive Pricing shows local currency; the check switches to USD before comparing the amount."
+  }
+}

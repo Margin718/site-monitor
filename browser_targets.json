@@ -65,22 +65,22 @@
       "url": "https://marginpayout.com/ebay-fee-calculator",
       "scenarios": [
         {
-          "name": "default ($400 item, $24 sales tax)",
+          "name": "default ($400 item, $0 sales tax)",
           "steps": [],
           "expect": [
             {
               "sel": ".calc-results .stat--hero strong",
-              "text": "$161.94",
+              "text": "$165.20",
               "label": "Profit"
             },
             {
               "sel": ".calc-results .stat >> nth=1 >> strong",
-              "text": "$341.94",
+              "text": "$345.20",
               "label": "Net payout"
             },
             {
               "sel": ".calc-results tr.is-total >> nth=0",
-              "contains": "$58.06",
+              "contains": "$54.80",
               "label": "Total fees"
             }
           ]
@@ -96,17 +96,43 @@
           "expect": [
             {
               "sel": ".calc-results .stat--hero strong",
-              "text": "−$97.26",
+              "text": "−$94.00",
               "label": "Profit"
             },
             {
               "sel": ".calc-results .stat >> nth=1 >> strong",
-              "text": "$82.74",
+              "text": "$86.00",
               "label": "Net payout"
             },
             {
               "sel": ".calc-results tr.is-total >> nth=0",
-              "contains": "$17.26",
+              "contains": "$14.00",
+              "label": "Total fees"
+            }
+          ]
+        },
+        {
+          "name": "sales tax entered ($400 item + $24 sales tax)",
+          "steps": [
+            {
+              "fill": "input[name=salesTaxCollected]",
+              "value": "24"
+            }
+          ],
+          "expect": [
+            {
+              "sel": ".calc-results .stat--hero strong",
+              "text": "$161.94",
+              "label": "Profit"
+            },
+            {
+              "sel": ".calc-results .stat >> nth=1 >> strong",
+              "text": "$341.94",
+              "label": "Net payout"
+            },
+            {
+              "sel": ".calc-results tr.is-total >> nth=0",
+              "contains": "$58.06",
               "label": "Total fees"
             }
           ]

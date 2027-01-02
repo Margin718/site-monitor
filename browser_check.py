@@ -69,6 +69,8 @@ def compare(exp, actual, count=None):
 
 async def run_scenario(browser, calc, sc, cfg, block_stripe=True):
     ctx = await browser.new_context(user_agent=UA, locale="en-US", viewport={"width": 1366, "height": 900})
+    # Automated visits must not count as human traffic.
+    await ctx.route(re.compile(r"^https?://(?:[^/]*\.)?cloudflareinsights\.com(?::\d+)?(?:/.*)?$"), lambda route: route.abort())
     page = await ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)[:200]))
@@ -156,6 +158,8 @@ def checkout_script_loaded(page_url, scripts, cfg):
 
 async def check_purchase_page(browser, pp, cfg):
     ctx = await browser.new_context(user_agent=UA, locale="en-US", viewport={"width": 1366, "height": 900})
+    # Automated visits must not count as human traffic.
+    await ctx.route(re.compile(r"^https?://(?:[^/]*\.)?cloudflareinsights\.com(?::\d+)?(?:/.*)?$"), lambda route: route.abort())
     page = await ctx.new_page()
     results = []
     try:
